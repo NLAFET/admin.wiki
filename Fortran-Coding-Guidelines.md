@@ -556,55 +556,6 @@ Note that:
 * We default to private membership - anything in the same module can access it, otherwise it is hidden. You can remove this if you want the data type to be user modifiable.
 * The type is named again on the `end type`
 
-Constructor Initializer Lists
------------------------------
-
-Constructor initializer lists can be all on one line or with subsequent lines
-indented four spaces.
-The acceptable formats for initializer lists are:
-
-```
-#!cpp
-
-    MyClass(int value)
-        : value_(value), pointer_(NULL)
-    {
-        ...
-    }
-
-    MyClass(int value)
-        : value_(value),
-          pointer_(NULL)
-    {
-        ...
-    }
-```
-
-In each case the closing curly brace can be in the same line as the opening
-curly brace if it fits.
-
-> Initialization list is part of constructor's definition,
-> so you need to define it at the same place you define constructor's body.
-
-Namespace Formatting
---------------------
-
-The contents of namespaces are not indented.
-
-When declaring nested namespaces, put each namespace on its own line.
-
-```
-#!cpp
-
-namespace nlafet {
-namespace spsldlt {
-
-...
-
-} // namespace spsldlt
-} // namespace nlafet
-```
-
 Horizontal Whitespace
 ---------------------
 
@@ -612,25 +563,9 @@ Horizontal Whitespace
 > Trailing whitespace can cause extra work for others editing the same file,
 > when they merge.
 
-* Opening curly braces should always have a space before them.
-
-* Semicolons have no space before them.
-
-* Put spaces around the colon in initializer lists.
-  The same applies for inheritance if you end up using it.
-
-* For inline function implementations, put spaces between the braces
-  and the implementation itself.
-
-* No spaces inside empty parentheses and curly braces.
-
 * Put space after the keyword in conditions and loops.
 
-* `for` loops always have a space after the semicolon,
-  and never a space before the semicolon.
-
-* No space before colon in a `switch` case.
-  A space after a colon if there's code after it.
+* Put space between ``end`` and anything that comes after it.
 
 * Assignment operators always have spaces around them.
 
@@ -638,37 +573,16 @@ Horizontal Whitespace
   okay to remove spaces around factors.
   Parentheses should have no internal padding.
 
-* No spaces separating unary operators and their arguments.
-
 ```
-#!cpp
+x = 0
 
-x = 0;
+v = w * x + y / z
+v = w*x + y/z
+v = w * (x + z)
 
-v = w * x + y / z;
-v = w*x + y/z;
-v = w * (x + z);
-
-x = -5;
-++x;
-if (x && !y)
+x = -5
+if (x .and. (.not.y)) &
     ...
-```
-
-* In templates, no spaces inside the angle brackets.
-  No spaces between type and pointer.
-  C++11 notation for nesting.
-
-```
-#!cpp
-
-vector<string> x;
-
-y = static_cast<char*>(x);
-
-vector<char*> x;
-
-set<list<string>> x;
 ```
 
 Vertical Whitespace
@@ -685,11 +599,7 @@ Horizontal Rules
   Make them 80 characters wide.
 
 ```
-#!cpp
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-//------------------------------------------------------------------------------
-
-////////////////////////////////////////////////////////////////////////////////
-
-/******************************************************************************/
+!******************************************************************************!
 ```
