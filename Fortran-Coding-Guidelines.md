@@ -65,7 +65,7 @@ Modules
 All code should be contained in modules (unless it is the main program itself). Modules should use `implicit none`, and default to private such that only explicitly exported symbols are visible to the user. As such module boilerplate should be something like this:
 
 ```
-#!fortran
+#!Fortran
 
     module foo
       use something_else
