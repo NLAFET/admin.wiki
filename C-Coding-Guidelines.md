@@ -815,7 +815,6 @@ Each line of text in your code should be at most 80 characters long.
 > It is a Google rule and is easier to follow than you may think.
 > [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Line_Length)
 > gives some good reasons for this rule.
-> Many ICL projects are pretty good at following this rule.
 
 Indentation
 -----------
@@ -1218,13 +1217,13 @@ When declaring nested namespaces, put each namespace on its own line.
 ```
 #!cpp
 
-namespace Icl {
-namespace Magma {
+namespace nlafet {
+namespace spsldlt {
 
 ...
 
-} // namespace Magma
-} // namespace Icl
+} // namespace spsldlt
+} // namespace nlafet
 ```
 
 Horizontal Whitespace
