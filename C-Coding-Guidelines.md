@@ -37,10 +37,10 @@ General Guidelines
 * If you spot inconsistencies, fix them.
 * Break rules if it helps readability. This is only a guide.
 
-> Established ICL projects (PLASMA, MAGMA, PaRSEC, PAPI) already have their
+> Established projects may already have their
 > conventions. In most cases, existing project conventions override conventions
 > in this guide. Unless, you can fix bad practices in an existing project by consistently
-> applying a better convention across the entire source code, a task which can sometimes
+> applying a better convention across the entire source code, a task that can sometimes
 > be automated.
 >
 > Definitely follow this guide if starting a new project or a prototype.
@@ -76,18 +76,18 @@ Files that are meant for textual inclusion, but are not headers, should end in `
 --------------
 
 All header files should have `#define` guards to prevent multiple inclusion.
-The format of the symbol name should be `<ICL>_<PROJECT>_<FILE>_H` for C
-and `<ICL>_<PROJECT>_<FILE>_HH` for C++.
+The format of the symbol name should be `<NLAFET>_<PROJECT>_<FILE>_H` for C
+and `<NLAFET>_<PROJECT>_<FILE>_HH` for C++.
 
 ```
 #!cpp
 
-#ifndef ICL_MAGMA_BLAS_H
-#define ICL_MAGMA_BLAS_H
+#ifndef NLAFET_SPSLDLT_BLAS_H
+#define NLAFET_SPSLDLT_BLAS_H
 
 ...
 
-#endif // ICL_MAGMA_BLAS_H
+#endif // NLAFET_SPSLDLT_BLAS_H
 ```
 
 > Google uses an underscore at the end.
@@ -219,28 +219,28 @@ Use named namespaces as follows:
 Namespaces should have unique names based on the project name.
 Generic components, that may be shared among multiple projects, such as, e.g.,
 an efficient implementation of a thread-safe hash table, may be placed in
-a namespace `Icl`, while project-specific components may be placed
-in a namespace, e.g., `Icl::Magma`.
+a namespace `nlafet`, while project-specific components may be placed
+in a namespace, e.g., `nlafet::spsldlt`.
 
 Format namespaces in `.hh` files as follows:
 
 ```
 #!cpp
 
-#ifndef ICL_MAGMA_HH
-#define ICL_MAGMA_HH
+#ifndef NLAFET_SPSLDLT_HH
+#define NLAFET_SPSLDLT_HH
 
 #include <cuda.h>
 
-namespace Icl {
-namespace Magma {
+namespace nlafet {
+namespace spsldlt {
 
 ...
 
-} // namespace Magma
-} // namespace Icl
+} // namespace spsldlt
+} // namespace nlafet
 
-#endif // ICL_MAGMA_HH
+#endif // NLAFET_SPSLDLT_HH
 ```
 
 Nonmember, Static Member, and Global Functions
@@ -318,12 +318,13 @@ and should be, ignored.
 
 * Make data members private, unless they are `static const`.
 
-* Use private before public. Within each section, use the following order:
+* Use public before private. Within each section, use the following order (not this follows Google rather than ICL style):
+    - using, typedefs, enums
     - constants,
-    - data members,
     - constructors,
     - destructors,
-    - methods.
+    - methods,
+    - data members.
 
 Copyable and Movable Types
 --------------------------
@@ -457,7 +458,7 @@ Use of const
 
 The use of `const` is strongly encouraged in external and internal interfaces.
 
-Use `const` such that the declaration can be read from right to left.
+Use `const` such that the declaration can be read from right to left (i.e. `int const*` not `const int*`).
 
 > `const` is viral: if you pass a `const` variable to a function,
 > that function must have `const` in its prototype.
@@ -552,8 +553,8 @@ This code summarizes the legitimate uses of macros:
 ```
 #!cpp
 
-#ifndef ICL_PTHREAD_H
-#define ICL_PTHREAD_H
+#ifndef NLAFET_PTHREAD_H
+#define NLAFET_PTHREAD_H
 
 #ifndef __APPLE__
 #include <pthread.h>
@@ -563,7 +564,7 @@ This code summarizes the legitimate uses of macros:
 ...
 
 #endif // __APPLE__
-#endif // ICL_PTHREAD_H
+#endif // NLAFET_PTHREAD_H
 ```
 
 Check out the
@@ -643,11 +644,12 @@ File Names
 Most projects already have a convention.
 Follow the project's convention.
 
-In C++ the file name should match the class name.
-Consider using the Trilinos convention:
-`<NameSpace>_<ClassName>`, i.e., namespace using Pascal case,
-underscore, class name using Pascal case,
-e.g., `IclMagma_SomeClass.hh`, `IclMagma_SomeClass.cc`.
+In C++ the file name should match the class name. Parts of the name inherent in the directory structure may be
+omitted.
+Consider using the convention:
+`<namespace>/<ClassName>`, i.e., namespace allow lower case and its own directory (nlafet:: may be omitted),
+class name using Pascal case,
+e.g., `spsldlt/SomeClass.hh`, `spsldlt/SomeClass.cc`.
 
 Use `.h` and `.c` extensions for C files, and `.hh` and `.cc` for C++ files.
 
@@ -695,7 +697,7 @@ e.g., `my_awesome_c_function`, `my_awesome_cpp_method`.
 Namespace Names
 ---------------
 
-Namespace names are Pascal case (Trilinos, Microsoft).
+Namespace names are all lower case (Goolge-style, not ICL).
 
 Enumerator Names
 ----------------
