@@ -1,13 +1,9 @@
 About this guide
 ================
 
-This guide is mostly based on the
-[ICL coding guidelines](https://bitbucket.org/icl/guides/wiki/icl_style_guide) and
-[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html).
-
-> Sometimes the Google rules are tweaked, sometimes contradicted.
->
-> This guide includes rules beyond those in the Google guide.
+This guide is somewhat based on the
+[ICL C/C++ coding guidelines](https://bitbucket.org/icl/guides/wiki/icl_style_guide) and
+[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html). However it has been specialised to Fortran.
 
 Other notable sources of best software engineering practices include:
 
@@ -48,15 +44,35 @@ General Guidelines
 Standard Compliance
 ===================
 
-C codes should be C99 compliant and compiled with the `-std=c99` flag,
-and C++ codes should be C++11 compliant and compiled with the `-std=c++11` flag.
+Fortran codes should be compliant with a subset of the Fortran 2008 standard. Generally a feature should only be used if it has been supported by all major compilers (at least gfortran and ifort) for at least three years.
 
-Avoid features present only in C but not in C++. That is, C code should compile with either C or C++ compiler.
+At the time of writing, the following are definitely permitted above and beyond Fortran 95:
+* Fortran 2003 C interoperability features
+* allocatable array extensions (TR15581)
+* ISO_FORTRAN_ENV
+* import statement
+* intrinsic Modules
+* procedure pointers
+* pointer intent
+* allocatable scalars
+* transferring an allocation
+* kind parameters on intrinisics
+* type extensions and select type
 
-> Microsoft's C compiler doesn't support C99, so code must use C++11.
+Modules
+=======
 
-Header Files
-============
+All code should be contained in modules (unless it is the main program itself). Modules should use `implicit none`, and default to private such that only explicitly exported symbols are visible to the user. As such module boilerplate should be something like this:
+
+    module foo
+      use something_else
+      implicit none
+
+      private
+      public :: my_exported_subroutine, my_exported_type
+
+      ...
+    end module foo
 
 Self-contained Headers
 ----------------------
