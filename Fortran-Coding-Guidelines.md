@@ -184,6 +184,10 @@ but the chance of the memory offset not fitting in 32 bits is high. Therefore:
 > One place this fails is passing `lwork`, if it needs O(m * n) workspace,
 > which it does for the `syev` and `gesvd` routines.
 
+BLAS routines vs intrinsics
+---------------------------
+Where a BLAS routine does the same job as an intrinsic function for a significant amount of work, prefer the BLAS routine as its implementation is more controllable. e.g. use `dgemm()` not `matmul`; `ddot()` not `dot_product()`.
+
 Preprocessing Macros
 --------------------
 
