@@ -1,7 +1,5 @@
 # C/C++ Coding Guidelines
 
-[TOC]
-
 About this guide
 ================
 
