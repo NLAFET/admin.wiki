@@ -1,5 +1,3 @@
-# C/C++ Coding Guidelines
-
 About this guide
 ================
 
