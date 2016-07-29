@@ -74,314 +74,47 @@ All code should be contained in modules (unless it is the main program itself). 
       ...
     end module foo
 
-Self-contained Headers
-----------------------
+Code should not use the `include` command.
 
-Header files should be self-contained and end in `.h` for C and in `.hh` for C++.
-Files that are meant for textual inclusion, but are not headers, should end in `.inc`.
+Using other Modules
+-------------------
 
-> Google uses `.cc` for C++ source files, but `.h` for C++ header files.
-> However, it is useful to have a distinction between C and C++ headers.
-> Therefore, we use `.c` and `.h` for C and `.cc` and `.hh` for C++.
->
-> Trilinos uses another common convention of `.cpp` and `.hpp`.
-> However, in a long list of files, this puts a lot of <p>s on the screen.
-> The `.cc` and `.hh` endings are shorter and cleaner.
+Use the following order, alphabetic within a category:
 
-\#define Guards
---------------
+* intrinsic modules, explicitly marked as such (e.g. `use, intrinsic :: iso_c_binding`),
+* other libraries' modules,
+* your own modules.
 
-All header files should have `#define` guards to prevent multiple inclusion.
-The format of the symbol name should be `<NLAFET>_<PROJECT>_<FILE>_H` for C
-and `<NLAFET>_<PROJECT>_<FILE>_HH` for C++.
+If only a small number of symbols are imported, list them explicitly with an `only` clause
 
-```
-#!cpp
+For example, the use section might look like this:
 
-#ifndef NLAFET_SPSLDLT_BLAS_H
-#define NLAFET_SPSLDLT_BLAS_H
+    module foo
+      use, intrinsic :: iso_c_binding
+      use omp_lib
+      use nlafet_mymodule, only : myroutine1, myroutine2
+      implicit none
 
-...
+      ...
+    end module foo
 
-#endif // NLAFET_SPSLDLT_BLAS_H
-```
-
-> Google uses an underscore at the end.
-> Some projects use an underscore at the beginning and an underscore at the end.
-> Trilinos does not use underscores.
-> In the case of header guards, beginning/ending underscores seem pointless.
-> Underscores in front of a name are used for system-level hacking.
-
-extern C
---------
-
-C library headers should add extern "C" around function definitions, to allow C++ codes to use the library.
-
-```
-#!cpp
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-...
-
-#ifdef __cplusplus
-}  // extern "C"
-#endif
-```
-
-Forward Declarations
---------------------
-
-Avoid using forward declarations, i.e., declarations of classes, functions,
-or templates without associated definitions.
-Instead, `#include` the headers you need. This limits the number of places that
-have to be modified if the members change.
-Check [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Forward_Declarations)
-to see why.
-
-Inline Functions
-----------------
-
-Mark small functions as inline, specifically those that serve as macro replacements.
-Although the compiler will identify on its own functions
-suitable for inlining, it is a good idea hint it directly.
-Define as inline member accessors and functions that would otherwise be macros,
-e.g., address arithmetic functions and alike.
-Check [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Inline_Functions)
-for further guidelines.
-
-Names and Order of Included Header Files
-----------------------------------------
-
-Use the following order of inclusion:
-
-* your project headers,
-* standard headers,
-* other libraries' headers.
-
-For example, the include section might look like this:
-
-```
-#!cpp
-
-#include "common_magma.h"
-#include "batched_kernel_param.h"
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <assert.h>
-
-#include <omp.h>
-#include <cuda.h>
-#include <mkl_blas.h>
-```
-
-> This ordering is a little different from the one in the
-> [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Names_and_Order_of_Includes).
-
-All of project's header files should be listed as descendants of the project's
-source directory without use of UNIX directory shortcuts `.` (the current directory)
-or `..` (the parent directory).
-
-You should include all the headers that define the symbols you rely upon.
-If you rely on symbols from `bar.h`, do not count on the fact that you included `foo.h`
-which (currently) includes `bar.h`.
-Include `bar.h` explicitly.
-However, any includes present in the related header do not need to be included again
-in the related `.cc` (i.e., `foo.cc` can rely on `foo.h`'s includes).
-
-Sometimes, system-specific code needs conditional includes.
-Such code can put conditional includes after other includes.
-Keep your system-specific code small and localized.
-
-```
-#!cpp
-
-#ifndef __APPLE__
-#include <pthread.h>
-#else
-#include <libkern/OSAtomic.h>
-
-...
-
-#endif // __APPLE__
-```
+You should use all the modules that define the symbols you rely upon.
+If you rely on symbols from module `bar`, do not count on the fact that you used module `foo`
+which (currently) uses module `bar` (defaulting to private should mean this doesn't work anyway!).
+Use `bar` explicitly.
 
 Scoping
 =======
 
-Namespaces
-----------
-
-With few exceptions, place code in a namespace.
-Use named namespaces as follows:
-
-* Namespaces wrap the entire source file after includes.
-* Do not declare anything in namespace std, including forward declarations
-  of standard library classes. Declaring entities in namespace std is undefined
-  behavior. To declare entities from the standard library, include the appropriate
-  header file.
-* Do not use a `using` directive to make all names from a namespace available.
-* Do not use `using` declarations in `.hh` files, because anything imported
-  into a namespace in a `.hh` file becomes part of the public API exported by that file.
-* Use a `using` declaration anywhere in a `.cc` file (including in the global namespace),
-  and in functions, methods, and classes.
-* Minimize the use of namespace aliases.
-* Do not use inline namespaces.
-* Use Pascal case for namespace components.
-
-Namespaces should have unique names based on the project name.
-Generic components, that may be shared among multiple projects, such as, e.g.,
-an efficient implementation of a thread-safe hash table, may be placed in
-a namespace `nlafet`, while project-specific components may be placed
-in a namespace, e.g., `nlafet::spsldlt`.
-
-Format namespaces in `.hh` files as follows:
-
-```
-#!cpp
-
-#ifndef NLAFET_SPSLDLT_HH
-#define NLAFET_SPSLDLT_HH
-
-#include <cuda.h>
-
-namespace nlafet {
-namespace spsldlt {
-
-...
-
-} // namespace spsldlt
-} // namespace nlafet
-
-#endif // NLAFET_SPSLDLT_HH
-```
-
-Nonmember, Static Member, and Global Functions
-----------------------------------------------
-
-Prefer placing nonmember functions in a namespace; use completely global functions rarely.
-Prefer grouping functions with a namespace instead of using a class as if it was a namespace.
-
-Sometimes it is useful to define a function not bound to a class instance.
-Such a function can be either a static member or a nonmember function.
-Nonmember functions should not depend on external variables,
-and should nearly always exist in a namespace.
-Rather than creating classes only to group static member functions
-which do not share static data, use namespaces instead.
-
-If you must define a nonmember function and it is only needed in its `.cc` file,
-use an unnamed namespace or static linkage (e.g., `static int Foo() {...}`)
-to limit its scope.
-
-Local Variables
----------------
-
-Place local variables in the narrowest scope possible.
-Declare loop counters inside the `for` and `while` statements if possible.
-
-Initialize variables that are initialized once in the declaration.
-If the variable is reused, use declaration in a separate line preceeding its first use,
-e.g.:
-
-```
-#!cpp
-
-cublasStatus_t retval;
-
-retval = cublasCreate(...);
-assert(retval == CUBLAS_STATUS_SUCCESS);
-
-retval = cublasDestroy(...);
-assert(retval == CUBLAS_STATUS_SUCCESS);
-```
-
 Static and Global Variables
 ---------------------------
 
-Do not use global variables.
-Use static variables only for Plain Old Data (POD): only ints, chars, floats,
-or pointers, or arrays/structs of POD. Check the
-[Google Style Guide](https://google.github.io/styleguide/cppguide.html#Static_and_Global_Variables)
-for detailed explanations.
+Do not use global or module variables without very careful thought to thread safety. Module parameters (constants) are OK. Never use `COMMON` blocks.
 
 Classes
 =======
 
-In the context of numerical software, many advanced features of C++ can,
-and should be, ignored.
-
-* Do not define implicit conversions.
-
-* Do not use delegating and inheriting constructors. Use helper functions instead.
-
-* Use a `struct` only for passive objects that carry data; everything else is a class.
-> Note that member variables in structs and classes have different naming rules.
-
-* Use composition instead of inheritance.
-  Encapsulate rather than derive.
-  If you end up using inheritance, try to limit `protected` to functions,
-  don’t use for data members.
-
-* Overload operators judiciously.
-  Define overloaded operators only if their meaning is obvious, unsurprising,
-  and consistent with the corresponding built-in operators.
-  Define operators only on your own types.
-> Operator overloading makes sense for numerical objects, such as complex numbers
-> or extended precision numbers.
-
-* Make data members private, unless they are `static const`.
-
-* Use public before private. Within each section, use the following order (not this follows Google rather than ICL style):
-    - using, typedefs, enums
-    - constants,
-    - constructors,
-    - destructors,
-    - methods,
-    - data members.
-
-Copyable and Movable Types
---------------------------
-
-In numerical libraries, we basically have two types of classes:
-small classes to represent complex numbers and extended precision numbers,
-and big classes to represent contexts and descriptors.
-Handling of the small classes is straightforward.
-They can be copyable and movable, and use overloaded operators.
-Handling of the big classes requires a little more caution, due to the issue
-of ownership of pointers.
-The issue basically boils down to the definition of a descriptor.
-
-Numerical libraries often introduce descriptors, which describe the layout
-of the data, but do not contain the actual memory references.
-Instead, memory pointers are passed alongside descriptors to library routines.
-ScaLAPACK can serve as a legacy example,
-NVIDIA cuDNN can serve as a contemporary example.
-In this case, the descriptor itself is perfectly copyable and mutable.
-
-However, at some level, this separation goes against object oriented programming
-(defies the principle encapsulation).
-PLASMA already set a precedence by including the memory pointer in the
-matrix descriptor.
-Decoupling memory references from descriptors becomes even more troublesome
-if a single descriptor describes data requiring more than one memory pointer,
-e.g., a low-rank matrix approximation represented by its SVD.
-
-Therefore, big classes, representing large mathematical objects,
-should be handled as follows:
-
-* Be self-contained, i.e., contain all memory pointers.
-
-* Set all memory pointers to NULL at the time of initialization
-  (in the constructor in C++).
-  Rely on constructors or factory methods or `Init()` methods to perform
-  allocations and initializations.
-  Free memory in destructors or `Finalize()` methods and include a check
-  for NULL.
-
-* Be non-copyable and non-movable and be passed by reference.
+Modern Fortran supports object orientation. Compiler support can be spotty, so think carefully whether you need to use it, and if you do, test carefully across a range of compilers and versions.
 
 Functions
 =========
@@ -391,14 +124,9 @@ Functions
   If a function exceeds about 50 lines, think about whether it can be broken up
   without harming the structure of the program.
 
-* All parameters passed by reference must be labeled `const` unless they are
-  modified in the function.
+* Ensure all parameters have an explicit `intent` (if they are not explicitly passed by value).
 
-* Use function overloading judiciously.
-
-* Avoid default arguments.
-
-* Avoid trailing return type syntax.
+* Use generic interfaces where it makes sense.
 
 Parameter Ordering
 ------------------
@@ -406,6 +134,7 @@ Parameter Ordering
 Place all input-only parameters before any output parameters.
 In particular, do not add new parameters to the end of the function
 just because they are new; place new input-only parameters before the output parameters.
+(But do not break user-visible interfaces!)
 
 Use the following ordering of parameters:
 
@@ -417,119 +146,26 @@ Use the following ordering of parameters:
 
 Place array size before the memory pointer.
 
-Other C++ Features
+Other Fortran Features
 ==================
 
-* Use friend classes within reason.
-  A common use of friend is to have a `FooBuilder` class be a friend of `Foo`
-  so that it can construct the inner state of `Foo` correctly, without exposing
-  this state to the world.
-  In some cases it may be useful to make a unit test class a friend of the class it tests.
-
-* Avoid using Run Time Type Information.
-
-* Use traditional, C-style, casting.
-  In numerical codes virtually all casts are conversions and there is no ambiguity.
-  The syntax of C++ style casts is nasty.
-  Also, `(long long)x` is the only way to convert to the `long long` type, because
-  of the space.
-  And also, the proper name of `long` is `long int`, which also includes the space.
-
-* Do not use C++ streams.
-  Use C standard IO functions instead.
-  C++ streams are cumbersome and the
-  [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Streams)
-  provides a long list of reasons why.
-
-* Use preincrement/predecrement (`++i`) as opposed to postincrement/postdecrement (`i++`).
-  This is a common C++ convention.
-
-* Use the following notations when initializing variables:
-  `1` for integers, `1.0` for doubles, `1.0f` for floats, `0x01` for bit patterns.
-
-* Prefer `sizeof(type)` to `(sizeof varname)`.
-  It is more traditional and more explicit.
-
-* Use `auto` for long type names.
-
-* Avoid complicated template programming.
-  Use templates for handling numerical types, such as complex or extended precision.
-  Some projects, such as BEAST, use templates for specialized purposes, such as
-  parametrization of tunable codes.
-
-* Do not use Boost for codes meant for public releases, such as numerical libraries.
-  Use it for small projects.
-
-* Feel free to use C++11 features.
-
-Use of enum
------------
-
-Use `enum` whenever possible.
-More type safety is good.
-Wrap then in typedefs, so the word `enum` only shows up in the definition.
-
-Use of const
-------------
-
-The use of `const` is strongly encouraged in external and internal interfaces.
-
-Use `const` such that the declaration can be read from right to left (i.e. `int const*` not `const int*`).
-
-> `const` is viral: if you pass a `const` variable to a function,
-> that function must have `const` in its prototype.
->
-> Intel MKL uses `const` for all input function parameters.
-> NVIDIA cuBLAS does not use `const` for input parameters passed by value,
-> only for input parameters passed by pointer.
-
-Use of restrict
----------------
-
-Avoid `restrict`. Only use if there is a clear performance benefit.
-
-Exceptions
-----------
-
-You may use C++ exceptions.
-[Google Style Guide](https://google.github.io/styleguide/cppguide.html#Exceptions)
-argues against it, but Trilinos uses it.
-Pick one way or the other and stick to it.
-
-If you use exceptions, list exceptions in function comments, but not in signatures.
-Listing in signatures is a bad idea (http://www.gotw.ca/publications/mill22.htm),
-and it is deprected in C++11.
+* Use the following notations for literal values:
+  `1` for default integers and `1.0` for default reals. These default types are typically 32-bit but may vary depending on compiler and flags. For non-default kinds (eg long integers and double precision) declare a parameter (such as `integer, parameter :: long = selected_int_kind(18)`) or use iso_fortran_env and declare literals using trailing underscore notation, e.g. `1_long` or `1.0_wp`.
 
 Integer Types
 -------------
 
-Most of the time, use the `int` type and safely assume that it is at least 32 bits.
+Most of the time, use the default `integer` type and safely assume that it is at least 32 bits.
 Do not assume that it is more than 32 bits, though.
-If you need any other integer type than `int`, use a precise-width integer type
-from `<cstdint>`.
-Always use `size_t` to describe the size of a memory region or offset.
+If you need any other integer type than `integer`, use a precise-width integer type
+from `ISO_FORTRAN_ENV` such as INT64, or a type from `ISO_C_BINDING` if that isn't good enough. In some cases involving legacy code, using `selected_int_kind(18)` is fine, though less explicit so avoid in new code. Always use an explicitly 64-bit kind for indexing into large arrays.
 
-Do not use unsigned types unless specifically required.
-In particular, do not use unsigned types to say a number will never be negative.
-Use `int64_t` for integers for which 32 bits is not enough.
-If you really need an unsigned type, use the width-specific type,
-even for a 32-bit integer. I.e., use `uint32_t` instead of `unsigned int`.
-Basically, never use the `unsigned` keyword.
-
-> The use of unsigned types for loop counters can introduce bugs and prevent
-> compiler optimizations.
-
-Do not use a larger type than `int` for a variable, just because it will be used
+Do not use a larger type than default `integer` for a variable, just because it will be used
 in an intermediate calculation that may overflow, such as address calculation.
-Use explicit casts to `size_t` for all address arithmetic that may overflow.
+Use explicit casts all address arithmetic that may overflow.
 Declare variables only of the size required for the maximum value the variable
-may store. Also, do not use integer types shorter than `int` unless specifically
+may store. Also, do not use integer types shorter than default `integer` unless specifically
 required, e.g., to minimize the memory footprint of a large array.
-
-NULL, nullptr, 0
-----------------
-
-In C++ use nullptr - removes ambiguity. You can take sizeof(nullptr).
 
 64-bit Addressing
 -----------------
@@ -537,115 +173,33 @@ In C++ use nullptr - removes ambiguity. You can take sizeof(nullptr).
 In numerical codes, the need for using 64-bit variables to index arrays is rare,
 but the chance of the memory offset not fitting in 32 bits is high. Therefore:
 
-* Always use a cast to `size_t` when indexing large arrays involves
+* Always use a cast to `INT64` when indexing large arrays involves
   arithmetic operations.
 
-* Use a cast to `size_t` inside all memory allocation functions.
-
-```
-#!cpp
-
-array[(size_t)...
-
-malloc((size_t)...
-```
-
-> Generally, we assume the matrix dimensions can be passed as 32-bit `int`,
+> Generally, we assume the matrix dimensions can be passed as 32-bit default `integer`,
 > only the offset (i + j * lda) needs to be computed as 64-bit.
-> So, we can use the 32-bit LAPACK interface.
+> So, we can use the 32-bit BLAS/LAPACK interface.
 > One place this fails is passing `lwork`, if it needs O(m * n) workspace,
 > which it does for the `syev` and `gesvd` routines.
 
 Preprocessing Macros
 --------------------
 
-Do not use macros for anything else than:
-
-* conditionally including software dependencies,
-* guards in header files preventing multiple inclusion.
-
-This code summarizes the legitimate uses of macros:
-
-```
-#!cpp
-
-#ifndef NLAFET_PTHREAD_H
-#define NLAFET_PTHREAD_H
-
-#ifndef __APPLE__
-#include <pthread.h>
-#else
-#include <libkern/OSAtomic.h>
-
-...
-
-#endif // __APPLE__
-#endif // NLAFET_PTHREAD_H
-```
-
-Check out the
-[Google Style Guide](https://google.github.io/styleguide/cppguide.html#Preprocessor_Macros)
-for more explanations.
+Do not use macros.
 
 Concurrency
 ===========
 
-* POSIX Threads (Pthreads) and OpenMP are preferred ways of multithreading.
+* OpenMP is the preferred way of multithreading. Avoid coarrays.
   Do not refrain from using recent features. The bottom line is: if it is
-  supported in GCC, it is okay to use.
+  supported in gfortran and ifort, it is okay to use.
 
-* Prefer spinlocks over regular locks.
-  There is no reason for doing otherwise for high performance parallel codes.
-
-* Use [GNU atomic builtins](https://gcc.gnu.org/onlinedocs/gcc-4.4.3/gcc/Atomic-Builtins.html)
-  to implement low-level synchronization mechanisms.
-  They are supported by all major compilers (GNU, Intel).
-
-* Declare all synchronization variables as `volatile`, even if you are
-  only accessing them using atomic builtins.
-  If a variable can be accessed by more than one thread, it needs to be
-  `volatile` to prevent compiler from applying optimizations that might result
-  in incorrect code.
-
-* If you find yourself considering the use of memory barriers,
-  you went too low-level. Use atomic builtins or spinlocks instead.
-
-Building with Missing Dependencies
-==================================
-
-If a certain environment is missing a mainstream component,
-e.g., Pthread spinlocks on OSX, do not create a new abstraction layer,
-but implement the missing functions on top of the available native functions
-(e.g., PLASMA on MS Windows, PULSAR on OSX).
-
-```
-#!cpp
-
-#ifndef __APPLE__
-#include <pthread.h>
-#else
-#include <libkern/OSAtomic.h>
-
-typedef OSSpinLock pthread_spinlock_t;
-
-inline int pthread_spin_lock(pthread_spinlock_t *lock) {
-    OSSpinLockLock(lock);
-    return 0;
-}
-...
-#endif // __APPLE__
-```
-
-Similar principle applies when a component is completely missing.
-Use the API as if the component was there.
-Provide a header file with stubs for the missing functions.
-Write your code such that it works correctly if stubs are called
-instead of the missing component.
-PULSAR is written that way with respect to support for MPI and CUDA.
-It may not always be possible, but at least investigate the possibility.
+* If you need something not offered by OpenMP, write it in C/C++ instead.
 
 Naming
 ======
+
+* Fortran is case InSenSiTiVE. Humans and search functions are often not. Be consistent with your case.
 
 * Use abbreviations within reason. Follow common conventions.
   Name a variable `retval` rather than `return_value`.
@@ -660,65 +214,46 @@ File Names
 Most projects already have a convention.
 Follow the project's convention.
 
-In C++ the file name should match the class name. Parts of the name inherent in the directory structure may be
-omitted.
+In Fortran he file name should match the module name. Parts of the name inherent in the directory structure may be omitted.
 Consider using the convention:
-`<namespace>/<ClassName>`, i.e., namespace allow lower case and its own directory (nlafet:: may be omitted),
-class name using Pascal case,
-e.g., `spsldlt/SomeClass.hh`, `spsldlt/SomeClass.cc`.
+`<package>/<module>`,
+e.g., `spsldlt/some_module.f90`.
 
-Use `.h` and `.c` extensions for C files, and `.hh` and `.cc` for C++ files.
+Use `.f90` extension only, as .f can cause problems if source code is not FORTRAN 77.
 
 Type Names
 ----------
 
 * In C++ use Pascal case for class names, e.g., `MyExcitingClass`.
 
-* In C use camel case for type names followed by `_t`, e.g., `myExcitingType_t`
-  (NVIDIA's convention).
-
-Wrap enums and structs in typedefs and do not use `enum` and `struct` keywords
-when declaring variables.
+* Use camel case for type names followed by `_type`, e.g., `myExcitingType_type`.
 
 Variable Names
 --------------
 
 * The names of variables and data members are all lowercase,
   with underscores between words.
-  Data members of classes (but not structs) additionally have trailing underscores.
   For instance:
 
     - `a_local_variable`,
-    - `a_struct_data_member`,
-    - `a_class_data_member_`.
+    - `a_struct_data_member`.
 
 Constant Names
 --------------
 
-Use Pascal case for constants, i.e., `const int ArraySize`.
-
-> This is Microsoft's convention.
-> Google's convention is to use a leading `k`, i.e., `kArraySize`,
-> which seems a little arbitrary and looks somewhat awkward.
-
-Prefix global variables with `g_` and global constants with `G_`, e.g.,
-`g_scary_global_variable`, `G_ScaryGlobalConstant`.
+Use UPPERCASE for constants, i.e., `integer, parameter :: BLOCK_SIZE`.
 
 Function Names
 --------------
 
-Use snake case for C function names and C++ method names,
-e.g., `my_awesome_c_function`, `my_awesome_cpp_method`.
+Use snake case for subroutine and function names,
+e.g., `my_awesome_function`, `my_awesome_subroutine`.
 
-Namespace Names
+Module Names
 ---------------
 
-Namespace names are all lower case (Goolge-style, not ICL).
-
-Enumerator Names
-----------------
-
-Individual enumerators should be named like constants, i.e., Pascal case.
+Module names use snake case and must start with library and package names as Fortran lacks namespacing for such,
+e.g. `nlafet_spsldlt_analyse`.
 
 Macro Names
 -----------
@@ -730,8 +265,6 @@ Macro Names
 Comments
 ========
 
-* Use C99/C++ style `//` comments.
-
 * Comment your code heavily, but do not state the obvious.
 
 * If a comment is a sentence, start with a capital letter and end with a period.
@@ -740,48 +273,45 @@ Comments
 
 * Start each file with a boilerplate.
 
-* Do not duplicate comments in both the `.hh` and the `.cc` file.
-  Duplicated comments diverge.
-
 Function Comments
 -----------------
 
-Use Doxygen (`///`) for function comments:
+Use Doxygen (`!>`) for function comments:
 
 * Start with `@brief`,
 * Follow with extended description if necessary, indented one more space
   than `@`.
-* Follow with parameters and indicate direction (in, out, inout),
+* Follow with parameters,
 * Follow with return values,
 * Separate the name of the parameter from the description with a dash,
 * Do not capitalize the description,
 * Do not follow with a period.
 
 ```
-#!cpp
+#!fortran
 
-///
-/// @brief Solves a complex problem.
-///
-///  Uses such and such algorith
-///  with such and such properties.
-///
-/// @param[in] n - array size
-/// @param[in] array - array of input data
-/// ...
-/// @param[out] result - array of output data
-///
-/// @returns error code
-///
+!>
+!> @brief Solves a complex problem.
+!>
+!>  Uses such and such algorith
+!>  with such and such properties.
+!>
+!> @param n - array size
+!> @param array - array of input data
+!> ...
+!> @param result - array of output data
+!>
+!> @returns error code
+!>
 ```
 
 Use `@retval` for a list of discrete return values.
 
 ```
-#!cpp
+#!fortran
 
-/// @retval  0 - success
-/// @retval -1 - failure
+!> @retval  0 - success
+!> @retval -1 - failure
 ```
 
 The descriptions should be declarative ("Solves a problem.")
@@ -789,7 +319,6 @@ rather than imperative ("Solve a problem").
 This is the convention of Google, and also LAPACK.
 
 If the function does something trivial, just skip the comment.
-It is quite common for destructors not to have header comments.
 
 Variable Comments
 -----------------
