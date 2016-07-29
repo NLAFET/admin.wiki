@@ -51,7 +51,7 @@ At the time of writing, the following are definitely permitted above and beyond 
 * allocatable array extensions (TR15581)
 * ISO_FORTRAN_ENV
 * import statement
-* intrinsic Modules
+* intrinsic modules
 * procedure pointers
 * pointer intent
 * allocatable scalars
@@ -201,7 +201,7 @@ Concurrency
 Naming
 ======
 
-* Fortran is case InSenSiTiVE. Humans and search functions are often not. Be consistent with your case.
+* Fortran is case InSenSiTiVE. Humans and search functions are often not. Be consistent with your case, and by preference just use lower case (especially for language keywords).
 
 * Use abbreviations within reason. Follow common conventions.
   Name a variable `retval` rather than `return_value`.
@@ -225,8 +225,6 @@ Use `.f90` extension only, as .f can cause problems if source code is not FORTRA
 
 Type Names
 ----------
-
-* In C++ use Pascal case for class names, e.g., `MyExcitingClass`.
 
 * Use camel case for type names followed by `_type`, e.g., `myExcitingType_type`.
 
