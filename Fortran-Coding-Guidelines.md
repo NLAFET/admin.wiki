@@ -65,17 +65,15 @@ Modules
 All code should be contained in modules (unless it is the main program itself). Modules should use `implicit none`, and default to private such that only explicitly exported symbols are visible to the user. As such module boilerplate should be something like this:
 
 ```
-#!Fortran
+module foo
+  use something_else
+  implicit none
 
-    module foo
-      use something_else
-      implicit none
+  private
+  public :: my_exported_subroutine, my_exported_type
 
-      private
-      public :: my_exported_subroutine, my_exported_type
-
-      ...
-    end module foo
+  ...
+end module foo
 ```
 
 Code should not use the `include` command.
@@ -292,8 +290,6 @@ Use Doxygen (`!>`) for function comments:
 * Do not follow with a period.
 
 ```
-#!fortran
-
 !>
 !> @brief Solves a complex problem.
 !>
@@ -312,8 +308,6 @@ Use Doxygen (`!>`) for function comments:
 Use `@retval` for a list of discrete return values.
 
 ```
-#!fortran
-
 !> @retval  0 - success
 !> @retval -1 - failure
 ```
@@ -329,12 +323,10 @@ Variable Comments
 
 * Local variables should have names descriptive enough to not require comments.
 
-* Use Doxygen (`///<`) for data members of classes and structures.
-
 Implementation Comments
 -----------------------
 
-Use standard C++ (`//`) comments (not Doxygen) for implementation comments.
+Use standard Fortran (`!`) comments (not Doxygen) for implementation comments.
 Put the comments before the codes.
 Do not use inline comments. They make the code harder to read and make it hard
 to respect the 80-characters line limit.
@@ -346,11 +338,9 @@ Use the Doxygen `@todo` tag for code that is temporary, a short-term solution,
 or good-enough but not perfect.
 
 ```
-#!cpp
-
-// @todo Make it better.
-// @todo (Jakub) Make it even better.
-// @todo (kurzak@eecs.utk.edu) Make it yet better.
+! @todo Make it better.
+! @todo (Jonathan) Make it even better.
+! @todo (jonathan.hogg@stfc.ac.uk) Make it yet better.
 ```
 
 Formatting
@@ -361,9 +351,7 @@ Line Length
 
 Each line of text in your code should be at most 80 characters long.
 
-> It is a Google rule and is easier to follow than you may think.
-> [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Line_Length)
-> gives some good reasons for this rule.
+> Required to be standards compliant
 
 Indentation
 -----------
@@ -395,38 +383,41 @@ Use one of the following styles in declarations and definitions of functions
 that don't fit in a single line:
 
 ```
-#!cpp
+integer function really_long_function_name(par_name1, par_name2, &
+                                           par_name3)
+    integer :: par_name1
+    integer :: par_name2
+    integer :: par_name3
 
-ReturnType ClassName::ReallyLongFunctionName(Type par_name1, Type par_name2,
-                                             Type par_name3)
-{
     DoSomething();
     ...
-}
+end function really_long_function_name
 ```
 
 ```
-#!cpp
+subroutine really_long_subroutine_name( &
+        par_name1, par_name2, par_name3)
+    integer :: par_name1
+    integer :: par_name2
+    integer :: par_name3
 
-ReturnType ClassName::ReallyLongFunctionName(
-    Type par_name1, Type par_name2, Type par_name3)
-{
     DoSomething();
     ...
-}
+end subroutine really_long_subroutine_name
 ```
 
 ```
-#!cpp
+subroutine really_long_subroutine_name( &
+        par_name1, &
+        par_name2, &
+        par_name3)
+    integer :: par_name1
+    integer :: par_name2
+    integer :: par_name3
 
-ReturnType ClassName::ReallyLongFunctionName(
-    Type par_name1,
-    Type par_name2,
-    Type par_name3)
-{
     DoSomething();
     ...
-}
+end subroutine really_long_subroutine_name
 ```
 
 Some points to note:
@@ -434,76 +425,54 @@ Some points to note:
 * Choose good parameter names.
   Try to be consistent with existing codes (e.g., LAPACK) or literature.
 
-* Never omit parameter names in declarations.
-
 * The open parenthesis is always on the same line as the function name.
 
+* Always double indent any continuation, to distinguish it from the function body
+
 * There is never a space between the parentheses and the parameters.
-
-* The open curly brace is always on the start of the next line after
-  function declaration.
-  The exception to the rule are really short functions, e.g., accessors
-  in the body of a class.
-  If this is the case, then everything can be in a single line
-  (if it fits in the 80-characters limit).
-  There should be a space between the close parenthesis
-  and the open curly brace.
-
-* The close curly brace is either on the last line by itself
-  or on the same line as the open curly brace.
 
 Function Calls
 --------------
 
-Use one of the following styles when calling functions
+Use one of the following styles when calling subroutines/functions
 that don't fit in a single line:
 
 ```
-#!cpp
 
-bool result = ReallyLongFunctionName(ReallyLongArguent1,
-                                     ReallyLongArguent2,
-                                     ReallyLongArguent3);
+result = really_long_function_name(ReallyLongArguent1, &
+                                   ReallyLongArguent2, &
+                                   ReallyLongArguent3)
 ```
 
 ```
-#!cpp
-
-bool result = ReallyLongFunctionName(
-    ReallyLongArguent1, ReallyLongArguent2, ReallyLongArguent3);
+call really_long_subroutine_name( &
+    ReallyLongArguent1, ReallyLongArguent2, ReallyLongArguent3)
 ```
 
 ```
-#!cpp
-
-bool result = ReallyLongFunctionName(
-    ReallyLongArguent1,
-    ReallyLongArguent2,
-    ReallyLongArguent3);
+call really_long_subroutine_name( &
+    ReallyLongArguent1, &
+    ReallyLongArguent2, &
+    ReallyLongArguent3)
 ```
 
 ```
-#!cpp
-
-bool result =
-    ReallyLongFunctionName(
-        ReallyLongArguent1,
-        ReallyLongArguent2,
-        ReallyLongArguent3);
+result = &
+    really_long_function_name( &
+        ReallyLongArguent1, &
+        ReallyLongArguent2, &
+        ReallyLongArguent3)
 ```
 
 Functions may have natural line breaking patters, e.g.:
 
 ```
-#!cpp
-
-cblas_dgemm(
-    CblasColMajor,
-    CblasNoTrans, CblasNoTrans,
-    m, n, k,
-    1.0, a, lda,
-         b, ldb,
-    1.0, c, ldc);
+call dgemm( &
+    'N', 'N', &
+    m, n, k, &
+    1.0, a, lda, &
+         b, ldb, &
+    1.0, c, ldc)
 ```
 
 Conditionals
@@ -512,219 +481,80 @@ Conditionals
 The boilerplate for conditionals is:
 
 ```
-#!cpp
-
-if (condition) {
+if (condition) then
     ...
-}
-else if (...) {
+else if (...) then
     ...
-}
-else {
+else
     ...
-}
+end if
 ```
 
 Note:
 
 * a space between `if` and the opening parenthesis,
 * no spaces inside the parentheses,
-* the opening curly brace in the same line,
-* a space between the closing parenthesis and the opening curly brace,
-* closing curly brace in a separate line,
-* `else` in the next line after the closing curly brace,
-* the opening curly brace of `else` in the same line after a space,
-* same goes for `else if`.
+* spaces in `else if` and `end if`
 
 Short conditional statements may be written on one line
-if this enhances readability.
+or with a line continuation if this enhances readability.
 
 ```
-#!cpp
-
-if (x == foo) return bar;
+if (x == foo) bar = 1.0
+if (x == foo) &
+    call baz()
 ```
-
-This is not allowed when the `if` statement has an `else`.
-
-Curly braces are not required for single-line statements.
-However, if one part of an if-else statement uses curly braces,
-the other part must too.
 
 Loops
 -----
 
-The boilerplates for loops are:
+The boilerplates for loops is:
 
 ```
-#!cpp
-
-for (int i = 0; i < SomeNumber; i++)
+do i = 1, n
     ...
-
-for (int i = 0; i < SomeNumber; i++) {
-    ...
-}
+end do
 ```
-
-```
-#!cpp
-
-while (condition)
-    ...
-
-while (condition) {
-    ...
-}
-
-do {
-    ...
-} while (condition);
-```
-
-Switch
-------
-
-The boilerplate for `switch` is:
-
-```
-#!cpp
-
-switch (var) {
-case 0:
-    ...
-    break;
-case 0:
-    ...
-    break;
-default:
-    assert(false);
-}
-```
-
-If the default case should never execute, simply assert false.
-
-Pointer and Reference Expressions
----------------------------------
-
-No spaces around period or arrow. Pointer operators do not have trailing spaces.
-The following are examples of correctly-formatted pointer and reference expressions:
-
-```
-#!cpp
-
-x = *p;
-p = &x;
-x = r.y;
-x = r->y;
-```
-
-Note that:
-
-* There are no spaces around the period or arrow when accessing a member.
-* Pointer operators have no space after the * or &.
-
-When declaring a pointer variable or argument, always place the asterisk
-adjacent to the variable name:
-
-```
-#!cpp
-
-char *c;
-const string &str;
-```
+Note spaces around `=` and after comma, and space in `end do`. Loops should only be named if required.
 
 Boolean Expressions
 -------------------
 
 When you have a boolean expression that is longer than the standard line length,
-break lines like this:
+break lines and use a double indent like this, to clarify statement body:
 
 ```
-#!cpp
-
-if (this_one_thing > this_other_thing &&
-    a_third_thing == a_fourth_thing &&
-    yet_another && last_one) {
+if (this_one_thing > this_other_thing .and. &
+        a_third_thing == a_fourth_thing .and. &
+        yet_another .and. last_one) then
     ...
-}
+end if
 ```
 
-Note that when the code wraps in this example, both of the && operators
+Note that when the code wraps in this example, both of the `.and.` operators
 are at the end of the line.
-Also note that you should always use the punctuation operators,
-such as && and ~, rather than the word operators, such as `and` and `compl`.
+Also note that you should always use the word operators,
+rather than the punctuation operators.
 
-Return Values
--------------
+Type Format
+-----------
 
-Do not needlessly surround the `return` expression with parentheses.
-Use parentheses in `return expr`; only where you would use them in `x = expr;`.
-
-```
-#!cpp
-
-return result;
-
-return (some_long_condition && another_condition);
-```
-
-Preprocessor Directives
------------------------
-
-The hash mark that starts a preprocessor directive should always be
-at the beginning of the line.
-Even when preprocessor directives are within the body of indented code,
-the directives should start at the beginning of the line.
-
-Class Format
-------------
-
-The class boilerplate is:
+The type boilerplate is:
 
 ```
-#!cpp
-
-class MyClass {
-    friend class FriendClass;
-
-public:
-    MyClass(int value) : value_(value), pointer_(NULL) {}
-    ~MyClass();
-
-    int getValue() { return value_; }
-    int getPointer() { return pointer_; }
-
-    void awesomePublicMethod();
-    void anotherPublicMethod();
-
-private:
-    void awesomeSecretMethod();
-    void anotherSecretMethod();
-
-    int value_;
-    int *poiter_;
-};
+type :: foo_type
+    private
+    integer :: foo
+    integer :: bar
+    integer :: baz
+    integer :: my_hidden_foo
+end type foo_type
 ```
 
 Note that:
 
-* The `friend` keyword is indented.
-* The `private` and `public` keywords are not indented.
-* Except for the first instance, these keywords are preceded by a blank line.
-* There are no blank lines after these keywords.
-* The `friend` section is first, followed by the `public` section
-  and the `private` section.
-* In the private section, methods are first, followed by attributes.
-
-> This is the order of the
-> [Google Style Guide](https://google.github.io/styleguide/cppguide.html#Class_Format),
-> the Trilinos project, and also Doxygen produces documentation
-> in this order.
->
-> The order of methods is top to bottom, e.g., the deeper in the call tree
-> the lower on the list. This applies both to the order of declarations
-> and the order or definitions, which should be identical.
+* We default to private membership - anything in the same module can access it, otherwise it is hidden. You can remove this if you want the data type to be user modifiable.
+* The type is named again on the `end type`
 
 Constructor Initializer Lists
 -----------------------------
